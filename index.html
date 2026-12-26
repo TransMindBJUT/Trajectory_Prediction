@@ -129,7 +129,7 @@
         </div>
 
         <div class="abstract-card reveal">
-          Invoking a large language model (LLM) on every prediction window for long-horizon vehicle trajectory forecasting increases computational cost, limits multi-agent intersection scalability, and can over-correct already accurate kinematic predictions. We propose <strong>KGL-Traj</strong> (integrating <em>Kinematic priors</em>, <em>Gain-aware routing</em>, and <em>LLM refinement</em> for Trajectory prediction), a selective refinement framework that estimates expected refinement utility before deciding whether to invoke an LLM. First, a coarse-to-fine <strong>Kinematic Trajectory Predictor (KTP)</strong> decouples spatial path curvature from longitudinal progress to generate <em>K</em> = 10 smooth, non-reversing six-second candidates and an interpretable control interface. Second, a <strong>Gain-Aware Adaptive Router (GAR)</strong> uses pre-refinement features to separately predict expected error reduction and degradation, triggering refinement only when predicted net utility reaches a fixed threshold (&tau;<sub>g</sub> = 0.05 m). Third, on routed windows, an <strong>LLM-Based Trajectory Refiner (LTR, Qwen2.5-0.5B)</strong> executes a single causal forward pass with post-evidence semantic queries to infer path and pace semantics, update candidate logits, refine motion parameters, and rescore modes prior to Top-1 locked Bayes Top-5 selection. Evaluated across three random seeds on the official nuScenes validation split (9,041 instances across 138 scenes) and the real-world BJHAD signalized intersection dataset (29,999 test windows across 238 episodes), KGL-Traj outperforms 13 external baselines across every metric, lowering ADE@1 to 2.843 m (&minus;14.2%) on nuScenes and 1.640 m (&minus;21.1%) on BJHAD while reducing scene/episode-level P90 tail error across all 24/24 comparisons and adapting LLM invocation automatically from 46.08% to 14.08% without retuning &tau;<sub>g</sub>.
+          Invoking a large language model (LLM) on every prediction window for long-horizon vehicle trajectory forecasting increases computational cost, limits multi-agent scalability, and risks over-correcting accurate kinematic forecasts. We propose <strong>KGL-Traj</strong>, a selective refinement framework integrating kinematic priors, gain-aware routing, and LLM refinement to trigger language reasoning only when predicted net error reduction justifies the cost. First, a coarse-to-fine <strong>Kinematic Trajectory Predictor (KTP)</strong> decouples path curvature from longitudinal progress to generate <em>K</em> = 10 smooth, non-reversing six-second candidates and an explicit control interface. Second, a <strong>Gain-Aware Adaptive Router (GAR)</strong> predicts expected error reduction and degradation separately from pre-refinement features, invoking refinement only when predicted net utility reaches a fixed threshold (&tau;<sub>g</sub> = 0.05 m). Third, on routed windows, an <strong>LLM-Based Trajectory Refiner (LTR, Qwen2.5-0.5B)</strong> performs one causal forward pass with post-evidence semantic queries to infer path and pace semantics, adjust candidate logits, refine motion parameters, and rescore modes prior to Top-1-locked Bayes Top-5 selection. Across three random seeds on the official nuScenes validation split (9,041 instances, 138 scenes) and a real-world Beijing signalized intersection dataset (BJHAD; 29,999 test windows, 238 episodes), KGL-Traj outperforms 13 external baselines on every evaluated metric, lowering Top-1 average displacement error (ADE@1) to 2.843 m (&minus;14.2%) on nuScenes and 1.640 m (&minus;21.1%) on BJHAD while reducing scene- and episode-level 90th-percentile (P90) error across all 24 overall and scenario-stratified metric pairs. Without retuning &tau;<sub>g</sub>, GAR adapts invocation from 46.08% on nuScenes to 14.08% on BJHAD, yielding 6.6&times; and 18.0&times; larger Top-1 ADE@1 gains on selected than skipped windows, while backbone scaling across Qwen2.5-0.5B, 3B, and 7B confirms that 0.5B retains 71% of 7B's nuScenes gain at 13.1&times; lower latency and achieves the lowest Top-1 errors on BJHAD.
         </div>
       </div>
     </section>
@@ -230,8 +230,8 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td class="col-cat">Kinematic</td><th class="col-model">CV</th><td>3.413</td><td>9.383</td><td>57.33</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
-                  <tr><td class="col-cat"></td><th class="col-model">CTRV</th><td>3.940</td><td>10.228</td><td>61.46</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+                  <tr><td class="col-cat">Kinematic</td><th class="col-model">CV</th><td>3.580</td><td>8.910</td><td>65.95</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">CTRV</th><td>4.294</td><td>10.864</td><td>67.33</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
                   <tr><td class="col-cat">Sequence</td><th class="col-model">LSTM</th><td>2.548 &plusmn; 0.075</td><td>6.297 &plusmn; 0.186</td><td>56.17 &plusmn; 0.42</td><td>1.238 &plusmn; 0.018</td><td>2.743 &plusmn; 0.040</td><td>38.83 &plusmn; 0.45</td><td>0.967 &plusmn; 0.016</td><td>1.961 &plusmn; 0.054</td><td>33.15 &plusmn; 0.07</td></tr>
                   <tr><td class="col-cat"></td><th class="col-model">TCN</th><td>2.254 &plusmn; 0.023</td><td>5.555 &plusmn; 0.035</td><td>53.54 &plusmn; 0.25</td><td>1.158 &plusmn; 0.060</td><td>2.566 &plusmn; 0.144</td><td>34.26 &plusmn; 1.31</td><td>0.923 &plusmn; 0.066</td><td>1.852 &plusmn; 0.175</td><td>28.44 &plusmn; 2.36</td></tr>
                   <tr><td class="col-cat"></td><th class="col-model">Transformer</th><td>2.233 &plusmn; 0.012</td><td>5.501 &plusmn; 0.030</td><td>53.17 &plusmn; 0.50</td><td>1.126 &plusmn; 0.004</td><td>2.508 &plusmn; 0.039</td><td>32.83 &plusmn; 0.48</td><td>0.900 &plusmn; 0.005</td><td>1.796 &plusmn; 0.007</td><td>27.08 &plusmn; 0.76</td></tr>
@@ -364,13 +364,13 @@
       </div>
     </section>
 
-    <!-- STAGE 03: LTR SELECTIVE LLM REFINEMENT & INTERPRETABILITY -->
+    <!-- STAGE 03: LTR SELECTIVE LLM REFINEMENT, INTERPRETABILITY & SCALING -->
     <section class="section" id="stage-ltr">
       <div class="container">
         <div class="sec-head reveal">
           <h2>Stage 03 &middot; Selective LLM Trajectory Refiner (LTR)</h2>
           <p class="section-lead">
-            Horizon-by-scenario heatmaps and end-to-end online reasoning traces reveal how frozen Qwen2.5-0.5B complements KTP in long-horizon turning and departure regimes without post-hoc hallucination.
+            Horizon-by-scenario heatmaps, end-to-end online reasoning traces, and Qwen2.5 backbone scaling (0.5B vs. 3B vs. 7B) show how the LoRA-adapted Qwen2.5-0.5B refiner complements KTP in long-horizon maneuvers without post-hoc hallucination or excessive compute.
           </p>
         </div>
 
@@ -378,16 +378,47 @@
           <div class="media-card reveal">
             <img src="static/images/Fig9_LTR_Horizon_Heatmap.png" alt="Spatiotemporal complementarity heatmap of KTP and LTR">
             <p class="caption">
-              <strong>Figure 9. Spatiotemporal complementarity of KTP and LTR on GAR-selected windows.</strong> KTP governs 1&ndash;2 s inertial motion accurately (&lt;0.9 cm edit), whereas LTR amplifies error reduction 10.3&times;&ndash;21.8&times; by 6 s, reaching +30.6 cm (nuScenes) and +35.6 cm (BJHAD) in moving turning.
+              <strong>Figure 9. Spatiotemporal complementarity of KTP and LTR on GAR-selected windows.</strong> KTP governs 1&ndash;2 s inertial motion accurately (&lt;0.9 cm edit), whereas LTR amplifies error reduction 10.3&times;&ndash;21.8&times; by 6 s, reaching +30.6 cm (nuScenes) and +35.6 cm (BJHAD) during moving turns.
             </p>
           </div>
 
           <div class="media-card reveal">
             <img src="static/images/Fig10_LLM_Interpretability.png" alt="End-to-end interpretability trace of Stage 3 LLM refinement">
             <p class="caption">
-              <strong>Figure 10. End-to-end interpretability trace of Stage 3 LLM refinement (nuScenes scene-0277, seed 0).</strong> Every intermediate probability, log-odds shift (&Delta;&#8467;<sub>k</sub>), and motion residual (&Delta;&kappa;, &Delta;v) is computed online from frozen Qwen2.5-0.5B, flipping Top-1 from straight H9 to left-turn H1 and cutting ADE@1 by &minus;82% (5.49 &rarr; 0.98 m).
+              <strong>Figure 10. End-to-end interpretability trace of Stage 3 LLM refinement (nuScenes scene-0277, seed 0).</strong> Every intermediate probability, log-odds shift (&Delta;&#8467;<sub>k</sub>), and motion residual (&Delta;&kappa;, &Delta;v) is computed online from the LoRA-adapted Qwen2.5-0.5B refiner, flipping Top-1 from straight H9 to left-turn H1 and cutting ADE@1 by &minus;82% (5.49 &rarr; 0.98 m).
             </p>
           </div>
+        </div>
+
+        <div class="dual-block reveal" style="margin-top: 2.2rem;">
+          <div class="dual-head">
+            <h3>Impact of LLM Backbone Scale: Qwen2.5-0.5B vs. 3B vs. 7B</h3>
+          </div>
+          <div class="table-scroll">
+            <table class="perf-table">
+              <thead>
+                <tr>
+                  <th>Dataset</th><th>Backbone</th><th>Params</th><th>Call (%)</th>
+                  <th>ADE@1 (m)</th><th>FDE@1 (m)</th><th>6 s P90 (m)</th>
+                  <th>minADE<sub>5</sub> (m)</th><th>MR@5 (%)</th>
+                  <th>Stage-1 Training</th><th>Latency (ms/win)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="col-cat">nuScenes<br>(3 seeds)</td><th class="col-model">KTP only (w/o LTR)</th><td>0</td><td>0.00</td><td>2.8715 &plusmn; 0.0891</td><td>6.5788 &plusmn; 0.2089</td><td>14.442 &plusmn; 0.576</td><td>1.3725 &plusmn; 0.0253</td><td><strong>44.71 &plusmn; 1.38</strong></td><td>&ndash;</td><td>&ndash;</td></tr>
+                <tr class="ours-row"><td class="col-cat"></td><th class="col-model">Qwen2.5-0.5B (default)</th><td>0.49 B</td><td>46.08</td><td>2.8430 &plusmn; 0.0687</td><td>6.5339 &plusmn; 0.1718</td><td>14.294 &plusmn; 0.427</td><td>1.3515 &plusmn; 0.0229</td><td>44.82 &plusmn; 1.41</td><td><strong>0.15 h (1.0&times;)</strong></td><td><strong>1.42 (1.0&times;)</strong></td></tr>
+                <tr><td class="col-cat"></td><th class="col-model">Qwen2.5-3B</th><td>3.09 B</td><td><strong>40.44</strong></td><td>2.8323 &plusmn; 0.0664</td><td><strong>6.5050 &plusmn; 0.1651</strong></td><td>14.233 &plusmn; 0.456</td><td>1.3474 &plusmn; 0.0263</td><td>44.83 &plusmn; 1.17</td><td>0.90 h (5.9&times;)</td><td>8.68 (6.1&times;)</td></tr>
+                <tr><td class="col-cat"></td><th class="col-model">Qwen2.5-7B</th><td>7.62 B</td><td>40.70</td><td><strong>2.8310 &plusmn; 0.0704</strong></td><td>6.5055 &plusmn; 0.1774</td><td><strong>14.223 &plusmn; 0.436</strong></td><td><strong>1.3429 &plusmn; 0.0083</strong></td><td>44.75 &plusmn; 1.51</td><td>1.96 h (12.8&times;)</td><td>18.55 (13.1&times;)</td></tr>
+                <tr><td class="col-cat">BJHAD<br>(seed 0)</td><th class="col-model">KTP only (w/o LTR)</th><td>0</td><td>0.00</td><td>1.6529</td><td>3.9388</td><td>10.402</td><td>0.7754</td><td><strong>16.76</strong></td><td>&ndash;</td><td>&ndash;</td></tr>
+                <tr class="ours-row"><td class="col-cat"></td><th class="col-model">Qwen2.5-0.5B (default)</th><td>0.49 B</td><td>15.67</td><td><strong>1.6392</strong></td><td><strong>3.9082</strong></td><td><strong>10.287</strong></td><td><strong>0.7681</strong></td><td>16.83</td><td><strong>0.63 h (1.0&times;)</strong></td><td>&ndash;</td></tr>
+                <tr><td class="col-cat"></td><th class="col-model">Qwen2.5-3B</th><td>3.09 B</td><td>14.61</td><td>1.6408</td><td>3.9104</td><td>10.290</td><td>0.7713</td><td>16.80</td><td>3.58 h (5.7&times;)</td><td>&ndash;</td></tr>
+                <tr><td class="col-cat"></td><th class="col-model">Qwen2.5-7B</th><td>7.62 B</td><td><strong>13.69</strong></td><td>1.6435</td><td>3.9191</td><td>10.373</td><td>0.7720</td><td>16.91</td><td>7.73 h (12.2&times;)</td><td>&ndash;</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">
+            Backbone scale comparison under identical frozen KTP proposals, LoRA rank (r = 16), and unified GAR threshold (&tau;<sub>g</sub> = 0.05 m). Qwen2.5-0.5B retains 71% of 7B's nuScenes ADE@1 gain at 13.1&times; lower batched inference latency and achieves the lowest errors across Top-1, 6 s P90, and minADE<sub>5</sub> on BJHAD.
+          </p>
         </div>
       </div>
     </section>
@@ -417,7 +448,7 @@
       </div>
 
       <div class="footer-line">
-        KGL-Traj Project Page &middot; College of Metropolitan Transportation, Beijing University of Technology &middot; Ready for GitHub Pages deployment.
+        KGL-Traj Project Page &middot; College of Metropolitan Transportation, Beijing University of Technology.
       </div>
     </div>
   </footer>
