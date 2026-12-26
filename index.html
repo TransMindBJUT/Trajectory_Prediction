@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KGL-Traj: Integrating Kinematic Priors and Gain-Aware LLM Refinement for Vehicle Trajectory Prediction</title>
+  <meta name="description" content="Project page for KGL-Traj: Integrating Kinematic Priors and Gain-Aware Large Language Model Refinement for Vehicle Trajectory Prediction.">
+  <link rel="stylesheet" href="static/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+  <!-- Adaptive Frosted Navbar -->
+  <nav class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#"><span class="brand-dot"></span><span>KGL-Traj</span></a>
+      <div class="nav-links">
+        <a href="#live-demo">Visualizer</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#overview">Framework</a>
+        <a href="#stage-ktp">01 &middot; KTP</a>
+        <a href="#stage-gar">02 &middot; GAR</a>
+        <a href="#stage-ltr">03 &middot; LTR</a>
+        <a href="#citation">Citation</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- DARK CINEMATIC HERO + LIVE AUTONOMOUS-DRIVING VISUALIZER -->
+  <section class="dark-stage" id="dark-stage">
+    <div class="container">
+      <div class="hero-center">
+        <h1 class="title">
+          <span class="title-grad">KGL-Traj:</span> Integrating <span class="title-grad">K</span>inematic Priors and <span class="title-grad">G</span>ain-Aware<br class="desktop-br"> <span class="title-grad">L</span>arge Language Model Refinement for Vehicle <span class="title-grad">Traj</span>ectory Prediction
+        </h1>
+        <p class="authors">
+          <a href="https://scholar.google.com/citations?hl=zh-CN&user=QXjPMpIAAAAJ" target="_blank" rel="noopener">Shaobin Yang</a><sup>1</sup>,
+          <span>Lishan Sun</span><sup>1</sup>,
+          <a href="https://scholar.google.com/citations?user=4EGD9vsAAAAJ&hl=zh-CN" target="_blank" rel="noopener">Pengfei Cui</a><sup>1*</sup>,
+          <a href="https://scholar.google.com/citations?user=Gm1QlW0AAAAJ&hl=zh-CN" target="_blank" rel="noopener">Lei Han</a><sup>2</sup>,
+          <span>Yang Yang</span><sup>3</sup>,
+          <span>Xingchen Zhang</span><sup>1</sup>
+        </p>
+        <p class="affiliations">
+          <sup>1</sup>College of Metropolitan Transportation, Beijing University of Technology &nbsp;&middot;&nbsp;
+          <sup>2</sup>University of Central Florida &nbsp;&middot;&nbsp;
+          <sup>3</sup>Beijing Jiaotong University
+          <br><small><sup>*</sup>Corresponding author: pengfeicui@bjut.edu.cn</small>
+        </p>
+
+        <div class="button-row">
+          <a class="btn-hero glass" href="#abstract"><i class="fas fa-file-alt"></i><span>Paper (Coming Soon)</span></a>
+          <a class="btn-hero glass" href="#citation" title="Code will be released upon publication"><i class="fab fa-github"></i><span>Code (Coming Soon)</span></a>
+          <a class="btn-hero glass" href="#citation"><i class="fas fa-quote-right"></i><span>BibTeX</span></a>
+        </div>
+      </div>
+
+      <!-- LIVE 5-MODEL SYNCHRONIZED COMPARISON ANIMATOR (REAL MOVING TRAFFIC) -->
+      <div class="visualizer-wrap" id="live-demo">
+        <div class="viz-heading">
+          <h2>Dynamic Trajectory Prediction Across Urban Scenarios</h2>
+          <p class="viz-lead">
+            Vehicle trajectory prediction for autonomous driving infers future vehicle motion solely from historical observations and local traffic context without access to future maneuver labels. <strong>KGL-Traj</strong> integrates a kinematic trajectory prior (<strong>KTP</strong>), gain-aware selective routing (<strong>GAR</strong>), and single-pass LLM refinement (<strong>LTR</strong>) so that semantic reasoning is invoked only when predicted net utility justifies it. Below, across four urban scenarios, surrounding vehicles and pedestrians move along their recorded ground-truth trajectories, while the ego vehicle follows each model's predicted Top-1 trajectory alongside the white dashed ground truth and instantaneous displacement error <strong>DE(t)</strong>.
+          </p>
+        </div>
+
+        <div class="demo-shell">
+          <div class="demo-topbar">
+            <div class="demo-cases">
+              <button class="demo-case-btn" type="button">Urban Straight</button>
+              <button class="demo-case-btn active" type="button">Urban Left Turn</button>
+              <button class="demo-case-btn" type="button">Urban Right Turn</button>
+              <button class="demo-case-btn" type="button">Roundabout Exit</button>
+            </div>
+            <div class="demo-controls">
+              <div class="view-toggle">
+                <button class="view-mode-btn active" data-view="split" type="button">5-Panel Split</button>
+                <button class="view-mode-btn" data-view="overlay" type="button">Overlay Race</button>
+              </div>
+              <button class="ctrl-btn" id="demo-play-btn" type="button"><i class="fas fa-pause"></i><span>Pause</span></button>
+              <button class="ctrl-btn" id="demo-replay-btn" type="button"><i class="fas fa-redo"></i><span>Replay</span></button>
+            </div>
+          </div>
+
+          <div class="demo-timeline-bar">
+            <span id="demo-scene-badge">Urban Left Turn &middot; nuScenes scene-0330</span>
+            <div class="scrubber-group">
+              <input id="demo-scrubber" type="range" min="0" max="1000" value="0" aria-label="Prediction horizon timeline">
+              <span id="demo-time-label">t = +0.0 s / 6.0 s</span>
+            </div>
+          </div>
+
+          <!-- Mode 1: 5 Synchronized Live Dark HD-Map Viewports -->
+          <div class="compare-5-grid" id="compare-5-grid"></div>
+
+          <!-- Mode 2: Unified Overlay Race + Live Error Leaderboard -->
+          <div class="compare-overlay-wrap" id="compare-overlay-wrap" style="display:none;">
+            <div class="ov-canvas-box">
+              <canvas id="compare-overlay-canvas"></canvas>
+            </div>
+            <div class="ov-board">
+              <div class="ov-board-title">Live Displacement Error Race</div>
+              <div id="compare-overlay-board"></div>
+            </div>
+          </div>
+
+          <div class="compare-legend-bar">
+            <span><span class="leg-gt-wrap"><span class="leg-dash"></span><span class="leg-ring"></span></span>Ground-truth ego trajectory</span>
+            <span><span class="leg-ours"></span>Predicted trajectory (<strong>KGL-Traj</strong> in teal)</span>
+            <span><span class="leg-car"></span>Surrounding vehicles (recorded)</span>
+            <span><span class="leg-ped"></span>Pedestrians (recorded)</span>
+            <span><span class="leg-tether"></span>Instantaneous error DE(t)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+
+    <!-- ABSTRACT -->
+    <section class="section alt" id="abstract">
+      <div class="container">
+        <div class="sec-head reveal">
+          <h2>Abstract</h2>
+        </div>
+
+        <div class="abstract-card reveal">
+          Invoking a large language model (LLM) on every prediction window for long-horizon vehicle trajectory forecasting increases computational cost, limits multi-agent intersection scalability, and can over-correct already accurate kinematic predictions. We propose <strong>KGL-Traj</strong> (integrating <em>Kinematic priors</em>, <em>Gain-aware routing</em>, and <em>LLM refinement</em> for Trajectory prediction), a selective refinement framework that estimates expected refinement utility before deciding whether to invoke an LLM. First, a coarse-to-fine <strong>Kinematic Trajectory Predictor (KTP)</strong> decouples spatial path curvature from longitudinal progress to generate <em>K</em> = 10 smooth, non-reversing six-second candidates and an interpretable control interface. Second, a <strong>Gain-Aware Adaptive Router (GAR)</strong> uses pre-refinement features to separately predict expected error reduction and degradation, triggering refinement only when predicted net utility reaches a fixed threshold (&tau;<sub>g</sub> = 0.05 m). Third, on routed windows, an <strong>LLM-Based Trajectory Refiner (LTR, Qwen2.5-0.5B)</strong> executes a single causal forward pass with post-evidence semantic queries to infer path and pace semantics, update candidate logits, refine motion parameters, and rescore modes prior to Top-1 locked Bayes Top-5 selection. Evaluated across three random seeds on the official nuScenes validation split (9,041 instances across 138 scenes) and the real-world BJHAD signalized intersection dataset (29,999 test windows across 238 episodes), KGL-Traj outperforms 13 external baselines across every metric, lowering ADE@1 to 2.843 m (&minus;14.2%) on nuScenes and 1.640 m (&minus;21.1%) on BJHAD while reducing scene/episode-level P90 tail error across all 24/24 comparisons and adapting LLM invocation automatically from 46.08% to 14.08% without retuning &tau;<sub>g</sub>.
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERALL FRAMEWORK -->
+    <section class="section" id="overview">
+      <div class="container">
+        <div class="sec-head reveal">
+          <h2>Overall Framework</h2>
+        </div>
+
+        <div class="abstract-card reveal">
+          We propose the <strong>KGL-Traj</strong> framework, which consists of three main components: a <strong>Kinematic Trajectory Predictor (KTP)</strong>, a <strong>Gain-Aware Adaptive Router (GAR)</strong>, and an <strong>LLM-Based Trajectory Refiner (LTR)</strong> (Figure 1). First, KTP takes the observed scene and generates <em>K</em> = 10 kinematically feasible candidate trajectories together with decision logits and hit-probability estimates. Second, GAR uses pre-refinement features to estimate the expected error reduction (gain) and error increase (degradation) of refinement, and invokes LTR only when the predicted net utility reaches &tau;<sub>g</sub> = 0.05 m. Third, on routed windows, LTR runs one causal forward pass of a language model (Qwen2.5-0.5B) to update candidate logits, refine motion parameters, and rescore modes while keeping its Top-1 candidate fixed. Finally, the active branch retains its Top-1 trajectory and selects four additional candidates via Bayes Top-5 selection. During offline training, KTP is trained and frozen first, LTR is trained next in three sequential stages, and GAR is fitted last on a separate calibration split using outputs from both frozen branches.
+        </div>
+
+        <div class="media-card reveal">
+          <img src="static/images/Fig1_Framework.png" alt="Overall KGL-Traj architecture">
+          <p class="caption">
+            <strong>Figure 1. Overview of the KGL-Traj framework.</strong> The sections below validate each component in pipeline order: <strong>Stage 01 (KTP)</strong> &rarr; <strong>Stage 02 (GAR)</strong> &rarr; <strong>Stage 03 (LTR)</strong>. <em>(Click any figure to inspect full resolution.)</em>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 01: KTP & DUAL-BENCHMARK EVALUATION -->
+    <section class="section alt" id="stage-ktp">
+      <div class="container">
+        <div class="sec-head reveal">
+          <h2>Stage 01 &middot; Kinematic Trajectory Predictor &amp; Dual-Benchmark Accuracy</h2>
+          <p class="section-lead">
+            Built on KTP's physically feasible kinematic prior, KGL-Traj surpasses all 13 external baselines across every Top-1, Top-5, and Top-10 metric and achieves the lowest P90 tail error across all 24/24 scenario&ndash;metric comparisons. Each result block below supports direct switching between the public <strong>nuScenes</strong> benchmark and our <strong>BJHAD</strong> signalized intersection dataset.
+          </p>
+        </div>
+
+        <!-- 1.1 Main 14-Model Benchmark Table -->
+        <div class="dual-block reveal" data-group="s1-table">
+          <div class="dual-head">
+            <h3>Overall Six-Second Accuracy Across 13 External Baselines</h3>
+            <div class="mini-tab-bar" role="tablist">
+              <button class="mini-tab-btn active" data-target="tbl-ns" type="button">nuScenes (Public)</button>
+              <button class="mini-tab-btn" data-target="tbl-bj" type="button">BJHAD (Intersection)</button>
+            </div>
+          </div>
+
+          <div class="dual-pane active" id="tbl-ns">
+            <div class="table-scroll">
+              <table class="perf-table">
+                <thead>
+                  <tr class="group-row">
+                    <th colspan="2">Benchmark: nuScenes (2 s &rarr; 6 s, K = 10)</th>
+                    <th colspan="3">Top-1 Accuracy</th>
+                    <th colspan="3">Top-5 Coverage</th>
+                    <th colspan="3">Top-10 Coverage</th>
+                  </tr>
+                  <tr>
+                    <th>Category</th><th>Model</th>
+                    <th>ADE@1 (m)</th><th>FDE@1 (m)</th><th>MR@1 (%)</th>
+                    <th>minADE<sub>5</sub> (m)</th><th>minFDE<sub>5</sub> (m)</th><th>MR@5 (%)</th>
+                    <th>minADE<sub>10</sub> (m)</th><th>minFDE<sub>10</sub> (m)</th><th>MR@10 (%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="col-cat">Kinematic</td><th class="col-model">CV</th><td>4.613</td><td>11.213</td><td>91.21</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">CTRV</th><td>4.559</td><td>11.276</td><td>92.30</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+                  <tr><td class="col-cat">Sequence</td><th class="col-model">LSTM</th><td>4.949 &plusmn; 0.152</td><td>11.233 &plusmn; 0.229</td><td>93.73 &plusmn; 0.70</td><td>2.656 &plusmn; 0.103</td><td>5.533 &plusmn; 0.072</td><td>88.84 &plusmn; 1.00</td><td>2.416 &plusmn; 0.126</td><td>4.762 &plusmn; 0.130</td><td>88.33 &plusmn; 1.20</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">TCN</th><td>4.396 &plusmn; 0.016</td><td>10.296 &plusmn; 0.086</td><td>92.60 &plusmn; 0.61</td><td>2.418 &plusmn; 0.066</td><td>5.264 &plusmn; 0.128</td><td>86.23 &plusmn; 0.98</td><td>2.238 &plusmn; 0.122</td><td>4.644 &plusmn; 0.269</td><td>85.66 &plusmn; 0.99</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">Transformer</th><td>4.476 &plusmn; 0.121</td><td>10.430 &plusmn; 0.283</td><td>92.78 &plusmn; 0.23</td><td>2.600 &plusmn; 0.123</td><td>5.527 &plusmn; 0.233</td><td>87.66 &plusmn; 0.93</td><td>2.445 &plusmn; 0.060</td><td>4.961 &plusmn; 0.040</td><td>87.15 &plusmn; 0.90</td></tr>
+                  <tr><td class="col-cat">Graph</td><th class="col-model">ST-GCNN</th><td>3.892 &plusmn; 0.056</td><td>9.425 &plusmn; 0.165</td><td>89.72 &plusmn; 0.87</td><td>2.015 &plusmn; 0.021</td><td>4.432 &plusmn; 0.074</td><td>69.08 &plusmn; 0.33</td><td>1.454 &plusmn; 0.007</td><td>2.895 &plusmn; 0.047</td><td>64.21 &plusmn; 0.88</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">GAT</th><td>4.379 &plusmn; 0.135</td><td>10.292 &plusmn; 0.289</td><td>91.67 &plusmn; 0.48</td><td>2.358 &plusmn; 0.069</td><td>5.130 &plusmn; 0.122</td><td>85.26 &plusmn; 1.37</td><td>2.138 &plusmn; 0.091</td><td>4.386 &plusmn; 0.237</td><td>84.41 &plusmn; 1.43</td></tr>
+                  <tr><td class="col-cat">Scene-centric</td><th class="col-model">MTR</th><td>3.417 &plusmn; 0.021</td><td>8.127 &plusmn; 0.076</td><td>88.44 &plusmn; 0.22</td><td>1.872 &plusmn; 0.010</td><td>4.158 &plusmn; 0.025</td><td>81.13 &plusmn; 0.85</td><td>1.776 &plusmn; 0.014</td><td>3.899 &plusmn; 0.037</td><td>80.93 &plusmn; 0.85</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">HiVT</th><td>3.497 &plusmn; 0.071</td><td>8.248 &plusmn; 0.172</td><td><span class="u-second">86.97</span> &plusmn; 0.49</td><td>2.069 &plusmn; 0.110</td><td>4.721 &plusmn; 0.328</td><td><span class="u-second">58.84</span> &plusmn; 1.16</td><td>1.489 &plusmn; 0.096</td><td>3.196 &plusmn; 0.258</td><td><span class="u-second">48.81</span> &plusmn; 0.58</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">QCNet</th><td>3.516 &plusmn; 0.028</td><td>8.279 &plusmn; 0.069</td><td>87.42 &plusmn; 0.45</td><td>1.900 &plusmn; 0.043</td><td>4.170 &plusmn; 0.110</td><td>59.58 &plusmn; 1.10</td><td>1.452 &plusmn; 0.005</td><td>3.061 &plusmn; 0.012</td><td>52.20 &plusmn; 1.60</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">GameFormer</th><td><span class="u-second">3.314</span> &plusmn; 0.081</td><td><span class="u-second">7.806</span> &plusmn; 0.222</td><td>88.50 &plusmn; 0.91</td><td>1.913 &plusmn; 0.088</td><td>4.273 &plusmn; 0.214</td><td>60.92 &plusmn; 1.78</td><td>1.442 &plusmn; 0.024</td><td>2.997 &plusmn; 0.057</td><td>50.33 &plusmn; 0.41</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">VectorNet</th><td>3.463 &plusmn; 0.043</td><td>8.013 &plusmn; 0.108</td><td>87.71 &plusmn; 0.79</td><td><span class="u-second">1.695</span> &plusmn; 0.032</td><td><span class="u-second">3.532</span> &plusmn; 0.034</td><td>62.29 &plusmn; 0.68</td><td><span class="u-second">1.371</span> &plusmn; 0.030</td><td><span class="u-second">2.644</span> &plusmn; 0.029</td><td>59.49 &plusmn; 0.93</td></tr>
+                  <tr><td class="col-cat">LLM-based</td><th class="col-model">Traj-LLM</th><td>3.511 &plusmn; 0.035</td><td>8.219 &plusmn; 0.087</td><td>89.18 &plusmn; 0.64</td><td>1.741 &plusmn; 0.021</td><td>3.710 &plusmn; 0.052</td><td>63.63 &plusmn; 1.50</td><td>1.382 &plusmn; 0.014</td><td>2.772 &plusmn; 0.058</td><td>59.40 &plusmn; 1.77</td></tr>
+                  <tr class="ours-row"><td class="col-cat">Ours</td><th class="col-model">KGL-Traj (46.1% call)</th><td>2.843 &plusmn; 0.069</td><td>6.534 &plusmn; 0.172</td><td>81.92 &plusmn; 0.78</td><td>1.351 &plusmn; 0.023</td><td>2.586 &plusmn; 0.062</td><td>44.82 &plusmn; 1.41</td><td>0.972 &plusmn; 0.017</td><td>1.564 &plusmn; 0.045</td><td>34.21 &plusmn; 1.65</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">Mean &plusmn; SD across 3 seeds on 9,041 official nuScenes validation instances. Official full-horizon miss rate (max<sub>n</sub> &Vert;&middot;&Vert;<sub>2</sub> &ge; 2 m).</p>
+          </div>
+
+          <div class="dual-pane" id="tbl-bj">
+            <div class="table-scroll">
+              <table class="perf-table">
+                <thead>
+                  <tr class="group-row">
+                    <th colspan="2">Benchmark: BJHAD Signalized Intersection (2 s &rarr; 6 s, K = 10)</th>
+                    <th colspan="3">Top-1 Accuracy</th>
+                    <th colspan="3">Top-5 Coverage</th>
+                    <th colspan="3">Top-10 Coverage</th>
+                  </tr>
+                  <tr>
+                    <th>Category</th><th>Model</th>
+                    <th>ADE@1 (m)</th><th>FDE@1 (m)</th><th>MR@1 (%)</th>
+                    <th>minADE<sub>5</sub> (m)</th><th>minFDE<sub>5</sub> (m)</th><th>MR@5 (%)</th>
+                    <th>minADE<sub>10</sub> (m)</th><th>minFDE<sub>10</sub> (m)</th><th>MR@10 (%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="col-cat">Kinematic</td><th class="col-model">CV</th><td>3.413</td><td>9.383</td><td>57.33</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">CTRV</th><td>3.940</td><td>10.228</td><td>61.46</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+                  <tr><td class="col-cat">Sequence</td><th class="col-model">LSTM</th><td>2.548 &plusmn; 0.075</td><td>6.297 &plusmn; 0.186</td><td>56.17 &plusmn; 0.42</td><td>1.238 &plusmn; 0.018</td><td>2.743 &plusmn; 0.040</td><td>38.83 &plusmn; 0.45</td><td>0.967 &plusmn; 0.016</td><td>1.961 &plusmn; 0.054</td><td>33.15 &plusmn; 0.07</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">TCN</th><td>2.254 &plusmn; 0.023</td><td>5.555 &plusmn; 0.035</td><td>53.54 &plusmn; 0.25</td><td>1.158 &plusmn; 0.060</td><td>2.566 &plusmn; 0.144</td><td>34.26 &plusmn; 1.31</td><td>0.923 &plusmn; 0.066</td><td>1.852 &plusmn; 0.175</td><td>28.44 &plusmn; 2.36</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">Transformer</th><td>2.233 &plusmn; 0.012</td><td>5.501 &plusmn; 0.030</td><td>53.17 &plusmn; 0.50</td><td>1.126 &plusmn; 0.004</td><td>2.508 &plusmn; 0.039</td><td>32.83 &plusmn; 0.48</td><td>0.900 &plusmn; 0.005</td><td>1.796 &plusmn; 0.007</td><td>27.08 &plusmn; 0.76</td></tr>
+                  <tr><td class="col-cat">Graph</td><th class="col-model">ST-GCNN</th><td>2.280 &plusmn; 0.086</td><td>5.608 &plusmn; 0.207</td><td>53.97 &plusmn; 0.38</td><td>1.162 &plusmn; 0.034</td><td>2.582 &plusmn; 0.065</td><td>35.32 &plusmn; 1.17</td><td>0.946 &plusmn; 0.042</td><td>1.901 &plusmn; 0.092</td><td>28.83 &plusmn; 1.20</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">GAT</th><td>2.213 &plusmn; 0.068</td><td>5.432 &plusmn; 0.176</td><td>53.26 &plusmn; 0.75</td><td>1.117 &plusmn; 0.007</td><td>2.471 &plusmn; 0.007</td><td>34.09 &plusmn; 0.27</td><td>0.919 &plusmn; 0.013</td><td>1.843 &plusmn; 0.033</td><td>27.98 &plusmn; 0.61</td></tr>
+                  <tr><td class="col-cat">Scene-centric</td><th class="col-model">MTR</th><td>2.380 &plusmn; 0.129</td><td>5.861 &plusmn; 0.336</td><td>54.85 &plusmn; 1.61</td><td>1.151 &plusmn; 0.012</td><td>2.541 &plusmn; 0.015</td><td>31.21 &plusmn; 1.50</td><td>0.851 &plusmn; 0.019</td><td>1.601 &plusmn; 0.067</td><td>24.62 &plusmn; 0.76</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">HiVT</th><td>2.256 &plusmn; 0.039</td><td>5.639 &plusmn; 0.135</td><td>54.13 &plusmn; 0.64</td><td>1.283 &plusmn; 0.064</td><td>3.059 &plusmn; 0.191</td><td>30.69 &plusmn; 0.82</td><td>1.055 &plusmn; 0.059</td><td>2.365 &plusmn; 0.174</td><td>22.69 &plusmn; 0.82</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">QCNet</th><td>2.190 &plusmn; 0.026</td><td>5.304 &plusmn; 0.061</td><td><span class="u-second">52.17</span> &plusmn; 0.19</td><td>1.076 &plusmn; 0.014</td><td>2.248 &plusmn; 0.018</td><td><span class="u-second">25.30</span> &plusmn; 0.14</td><td><span class="u-second">0.709</span> &plusmn; 0.013</td><td><span class="u-second">1.156</span> &plusmn; 0.015</td><td><span class="u-second">14.53</span> &plusmn; 0.19</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">GameFormer</th><td>2.184 &plusmn; 0.027</td><td>5.476 &plusmn; 0.061</td><td>55.57 &plusmn; 0.42</td><td>1.440 &plusmn; 0.031</td><td>3.463 &plusmn; 0.076</td><td>35.08 &plusmn; 0.70</td><td>1.090 &plusmn; 0.010</td><td>2.403 &plusmn; 0.007</td><td>24.44 &plusmn; 0.71</td></tr>
+                  <tr><td class="col-cat"></td><th class="col-model">VectorNet</th><td>2.139 &plusmn; 0.030</td><td>5.210 &plusmn; 0.086</td><td>52.23 &plusmn; 0.30</td><td><span class="u-second">0.974</span> &plusmn; 0.024</td><td><span class="u-second">1.917</span> &plusmn; 0.060</td><td>27.25 &plusmn; 0.58</td><td>0.792 &plusmn; 0.014</td><td>1.371 &plusmn; 0.027</td><td>22.30 &plusmn; 0.56</td></tr>
+                  <tr><td class="col-cat">LLM-based</td><th class="col-model">Traj-LLM</th><td><span class="u-second">2.078</span> &plusmn; 0.040</td><td><span class="u-second">5.084</span> &plusmn; 0.085</td><td>52.83 &plusmn; 0.34</td><td>1.049 &plusmn; 0.004</td><td>2.232 &plusmn; 0.045</td><td>31.34 &plusmn; 1.06</td><td>0.871 &plusmn; 0.020</td><td>1.714 &plusmn; 0.074</td><td>26.60 &plusmn; 1.40</td></tr>
+                  <tr class="ours-row"><td class="col-cat">Ours</td><th class="col-model">KGL-Traj (14.1% call)</th><td>1.640 &plusmn; 0.002</td><td>3.907 &plusmn; 0.006</td><td>46.31 &plusmn; 0.09</td><td>0.773 &plusmn; 0.005</td><td>1.361 &plusmn; 0.014</td><td>16.85 &plusmn; 0.05</td><td>0.611 &plusmn; 0.003</td><td>0.866 &plusmn; 0.009</td><td>8.45 &plusmn; 0.12</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">Mean &plusmn; SD across 3 seeds on 29,999 BJHAD test windows (238 episodes). Endpoint miss rate (&gt;2 m); full-horizon MR@5 = 29.88 &plusmn; 0.15%.</p>
+          </div>
+        </div>
+
+        <!-- 1.2 Horizon Error Evolution -->
+        <div class="dual-block reveal" data-group="s1-horizon">
+          <div class="dual-head">
+            <h3>Error Evolution Across Prediction Horizons (0.5&ndash;6 s)</h3>
+            <div class="mini-tab-bar" role="tablist">
+              <button class="mini-tab-btn active" data-target="hor-ns" type="button">nuScenes (Public)</button>
+              <button class="mini-tab-btn" data-target="hor-bj" type="button">BJHAD (Intersection)</button>
+            </div>
+          </div>
+          <div class="dual-pane active" id="hor-ns">
+            <div class="media-card">
+              <img src="static/images/Fig2_nuScenes_Horizon.png" alt="Horizon error evolution on nuScenes">
+              <p class="caption"><strong>Figure 2. Horizon error evolution (0.5&ndash;6 s) on nuScenes:</strong> KGL-Traj widens its lead monotonically across Top-1, Top-5, and Top-10.</p>
+            </div>
+          </div>
+          <div class="dual-pane" id="hor-bj">
+            <div class="media-card">
+              <img src="static/images/Fig5_BJHAD_Horizon.png" alt="Horizon error evolution on BJHAD">
+              <p class="caption"><strong>Figure 5. Horizon error evolution (0.5&ndash;6 s) on BJHAD:</strong> Top-1 margin vs. Traj-LLM reaches &minus;1.18 m (&minus;23.1%) at 6 s.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1.3 Scenario-Stratified Tail Risk -->
+        <div class="dual-block reveal" data-group="s1-scenarios">
+          <div class="dual-head">
+            <h3>Scenario-Stratified Error Distribution &amp; P90 Tail Risk</h3>
+            <div class="mini-tab-bar" role="tablist">
+              <button class="mini-tab-btn active" data-target="scn-ns" type="button">nuScenes (Public)</button>
+              <button class="mini-tab-btn" data-target="scn-bj" type="button">BJHAD (Intersection)</button>
+            </div>
+          </div>
+          <div class="dual-pane active" id="scn-ns">
+            <div class="media-card">
+              <img src="static/images/Fig3_nuScenes_Scenarios.png" alt="Scenario-stratified P90 error on nuScenes">
+              <p class="caption"><strong>Figure 3. Scene-mean error distributions overall and across three exclusive kinematic scenarios on nuScenes:</strong> lowest P90 tail error across all 12/12 comparisons.</p>
+            </div>
+          </div>
+          <div class="dual-pane" id="scn-bj">
+            <div class="media-card">
+              <img src="static/images/Fig6_BJHAD_Scenarios.png" alt="Scenario-stratified P90 error on BJHAD">
+              <p class="caption"><strong>Figure 6. Episode-mean error distributions on BJHAD:</strong> 12/12 P90 reductions, including &minus;33.6% ADE@1 P90 in the signal-governed low-speed regime.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1.4 Qualitative Trajectory Cases -->
+        <div class="dual-block reveal" data-group="s1-cases">
+          <div class="dual-head">
+            <h3>Qualitative Top-1 Trajectory Comparison</h3>
+            <div class="mini-tab-bar" role="tablist">
+              <button class="mini-tab-btn active" data-target="case-ns" type="button">nuScenes (Public)</button>
+              <button class="mini-tab-btn" data-target="case-bj" type="button">BJHAD (Intersection)</button>
+            </div>
+          </div>
+          <div class="dual-pane active" id="case-ns">
+            <div class="media-card">
+              <img src="static/images/Fig4_nuScenes_Cases.png" alt="Qualitative trajectory cases on nuScenes">
+              <p class="caption"><strong>Figure 4. Qualitative Top-1 trajectory comparison on nuScenes (seed 0):</strong> urban straight, left turn, right turn, and roundabout exit.</p>
+            </div>
+          </div>
+          <div class="dual-pane" id="case-bj">
+            <div class="media-card">
+              <img src="static/images/Fig7_BJHAD_Cases.png" alt="Qualitative trajectory cases on BJHAD">
+              <p class="caption"><strong>Figure 7. Qualitative Top-1 trajectory comparison on BJHAD (seed 0):</strong> intersection left turn, right turn, and straight-through traversal.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 02: GAR GAIN-AWARE ADAPTIVE ROUTER -->
+    <section class="section alt" id="stage-gar">
+      <div class="container">
+        <div class="sec-head reveal">
+          <h2>Stage 02 &middot; Gain-Aware Adaptive Router (GAR)</h2>
+          <p class="section-lead">
+            Without retuning &tau;<sub>g</sub> = 0.05 m, GAR automatically adapts invocation from 46.08% on open-city nuScenes to 14.08% on structured BJHAD intersections, capturing 75%&ndash;93% of full-LLM gains while preventing always-on MR@5 over-correction.
+          </p>
+        </div>
+
+        <div class="table-scroll reveal">
+          <table class="perf-table">
+            <thead>
+              <tr>
+                <th>Dataset</th><th>Variant</th><th>Call Rate (%)</th>
+                <th>ADE@1 (m)</th><th>FDE@1 (m)</th><th>6 s P90 (m)</th>
+                <th>minADE<sub>5</sub> (m)</th><th>MR@5 (%)</th><th>minADE<sub>10</sub> (m)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="col-cat">nuScenes</td><th class="col-model">w/o LTR (KTP only)</th><td>0.00</td><td>2.8715 &plusmn; 0.0891</td><td>6.5788 &plusmn; 0.2089</td><td>14.442 &plusmn; 0.576</td><td>1.3725 &plusmn; 0.0253</td><td><strong>44.71 &plusmn; 1.38</strong></td><td>0.9764 &plusmn; 0.0170</td></tr>
+              <tr><td class="col-cat"></td><th class="col-model">w/o GAR (100% LTR)</th><td>100.00</td><td><strong>2.8386 &plusmn; 0.0693</strong></td><td>6.5364 &plusmn; 0.1726</td><td><strong>14.282 &plusmn; 0.463</strong></td><td><strong>1.3396 &plusmn; 0.0290</strong></td><td>45.68 &plusmn; 1.62</td><td>0.9726 &plusmn; 0.0176</td></tr>
+              <tr class="ours-row"><td class="col-cat"></td><th class="col-model">Full KGL-Traj (&tau;<sub>g</sub> = 0.05 m)</th><td>46.08</td><td>2.8430 &plusmn; 0.0687</td><td>6.5339 &plusmn; 0.1718</td><td>14.294 &plusmn; 0.427</td><td>1.3515 &plusmn; 0.0229</td><td>44.82 &plusmn; 1.41</td><td>0.9725 &plusmn; 0.0173</td></tr>
+              <tr><td class="col-cat">BJHAD</td><th class="col-model">w/o LTR (KTP only)</th><td>0.00</td><td>1.6504 &plusmn; 0.0024</td><td>3.9324 &plusmn; 0.0064</td><td>10.374 &plusmn; 0.029</td><td>0.7776 &plusmn; 0.0037</td><td><strong>16.78 &plusmn; 0.03</strong></td><td>0.6108 &plusmn; 0.0028</td></tr>
+              <tr><td class="col-cat"></td><th class="col-model">w/o GAR (100% LTR)</th><td>100.00</td><td><strong>1.6364 &plusmn; 0.0075</strong></td><td><strong>3.8972 &plusmn; 0.0159</strong></td><td><strong>10.234 &plusmn; 0.029</strong></td><td><strong>0.7668 &plusmn; 0.0049</strong></td><td>16.96 &plusmn; 0.02</td><td><strong>0.6102 &plusmn; 0.0031</strong></td></tr>
+              <tr class="ours-row"><td class="col-cat"></td><th class="col-model">Full KGL-Traj (&tau;<sub>g</sub> = 0.05 m)</th><td>14.08</td><td>1.6399 &plusmn; 0.0019</td><td>3.9073 &plusmn; 0.0057</td><td>10.278 &plusmn; 0.029</td><td>0.7727 &plusmn; 0.0049</td><td>16.85 &plusmn; 0.05</td><td>0.6107 &plusmn; 0.0031</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Dual-dataset module-level leave-one-out ablation (3-seed mean &plusmn; SD). GAR cuts LLM invocation 2.2&times;&ndash;7.1&times; while preserving 75%&ndash;93% of full-LLM gains.</p>
+
+        <div class="stack-figs">
+          <div class="media-card reveal">
+            <img src="static/images/Fig8_GAR_Effectiveness.png" alt="Counterfactual audit of GAR selection effectiveness">
+            <p class="caption">
+              <strong>Figure 8. Counterfactual audit of GAR selection effectiveness.</strong> Across all 32/32 dataset&ndash;scenario&ndash;metric pairs, GAR-selected windows achieve 6.6&times;&ndash;18.0&times; higher Top-1 ADE@1 gains and 14.0&times;&ndash;15.3&times; higher 6 s P90 gains than GAR-skipped windows, while intercepting negative-return straight-cruising edits.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 03: LTR SELECTIVE LLM REFINEMENT & INTERPRETABILITY -->
+    <section class="section" id="stage-ltr">
+      <div class="container">
+        <div class="sec-head reveal">
+          <h2>Stage 03 &middot; Selective LLM Trajectory Refiner (LTR)</h2>
+          <p class="section-lead">
+            Horizon-by-scenario heatmaps and end-to-end online reasoning traces reveal how frozen Qwen2.5-0.5B complements KTP in long-horizon turning and departure regimes without post-hoc hallucination.
+          </p>
+        </div>
+
+        <div class="stack-figs">
+          <div class="media-card reveal">
+            <img src="static/images/Fig9_LTR_Horizon_Heatmap.png" alt="Spatiotemporal complementarity heatmap of KTP and LTR">
+            <p class="caption">
+              <strong>Figure 9. Spatiotemporal complementarity of KTP and LTR on GAR-selected windows.</strong> KTP governs 1&ndash;2 s inertial motion accurately (&lt;0.9 cm edit), whereas LTR amplifies error reduction 10.3&times;&ndash;21.8&times; by 6 s, reaching +30.6 cm (nuScenes) and +35.6 cm (BJHAD) in moving turning.
+            </p>
+          </div>
+
+          <div class="media-card reveal">
+            <img src="static/images/Fig10_LLM_Interpretability.png" alt="End-to-end interpretability trace of Stage 3 LLM refinement">
+            <p class="caption">
+              <strong>Figure 10. End-to-end interpretability trace of Stage 3 LLM refinement (nuScenes scene-0277, seed 0).</strong> Every intermediate probability, log-odds shift (&Delta;&#8467;<sub>k</sub>), and motion residual (&Delta;&kappa;, &Delta;v) is computed online from frozen Qwen2.5-0.5B, flipping Top-1 from straight H9 to left-turn H1 and cutting ADE@1 by &minus;82% (5.49 &rarr; 0.98 m).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- DARK CITATION & ACKNOWLEDGEMENTS BAND -->
+  <footer class="citation-band" id="citation">
+    <div class="container">
+      <h2>Citation &amp; Acknowledgements</h2>
+      <p class="section-lead">If you find KGL-Traj helpful for your research, please consider citing our paper.</p>
+
+      <div class="bibtex-wrap">
+        <button class="copy-btn" id="copy-bibtex-btn" type="button">
+          <i class="far fa-copy"></i><span>Copy BibTeX</span>
+        </button>
+        <pre class="bibtex-pre"><code id="bibtex-code">@article{yang2026kgltraj,
+  title   = {KGL-Traj: Integrating Kinematic Priors and Gain-Aware Large Language Model Refinement for Vehicle Trajectory Prediction},
+  author  = {Yang, Shaobin and Sun, Lishan and Cui, Pengfei and Han, Lei and Yang, Yang and Zhang, Xingchen},
+  journal = {Preprint},
+  year    = {2026}
+}</code></pre>
+      </div>
+
+      <div class="ack-text">
+        <strong>Acknowledgements.</strong> This research was supported by the National Natural Science Foundation of China (grant number 52472317), the China Postdoctoral Science Foundation (grant number 2026M800217), and the Beijing Postdoctoral Research Foundation (grant number Q6061000202601).
+      </div>
+
+      <div class="footer-line">
+        KGL-Traj Project Page &middot; College of Metropolitan Transportation, Beijing University of Technology &middot; Ready for GitHub Pages deployment.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Click-to-Zoom Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="">
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script src="static/js/compare_cases.js"></script>
+  <script src="static/js/compare_anim.js"></script>
+  <script src="static/js/main.js"></script>
+</body>
+</html>
