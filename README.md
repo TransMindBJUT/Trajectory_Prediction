@@ -1,4 +1,4 @@
-# KGL-Traj: Integrating Kinematic Priors and Gain-Aware Large Language Model Refinement for Vehicle Trajectory Prediction
+<h2 align="center">KGL-Traj: Integrating Kinematic Priors and Gain-Aware<br>Large Language Model Refinement for Vehicle Trajectory Prediction</h2>
 
 <p align="center">
   <a href="https://transmindbjut.github.io/Trajectory_Prediction/">
