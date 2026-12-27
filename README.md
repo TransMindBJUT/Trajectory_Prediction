@@ -1,18 +1,26 @@
 # KGL-Traj: Integrating Kinematic Priors and Gain-Aware Large Language Model Refinement for Vehicle Trajectory Prediction
 
 <p align="center">
-  <img src="static/images/Fig1_Framework.png" alt="Overview of the KGL-Traj framework" width="92%">
+  <a href="https://transmindbjut.github.io/Trajectory_Prediction/">
+    <img src="static/images/demo_left_turn.gif" alt="KGL-Traj 5-model synchronized trajectory prediction demo (Urban Left Turn, nuScenes scene-0330)" width="100%">
+  </a>
+</p>
+
+<p align="center">
+  <em>Five-model synchronized trajectory prediction demo on nuScenes (<code>scene-0330</code>, Urban Left Turn). Click the animation above to open the <a href="https://transmindbjut.github.io/Trajectory_Prediction/"><strong>Interactive Project Page</strong></a> with 4 urban scenarios, Overlay Race mode, and interactive timeline scrubbing.</em>
 </p>
 
 ## Project Page
 
-The interactive project page presents a five-model synchronized moving-traffic comparison across urban scenarios, overall dual-benchmark accuracy (nuScenes and BJHAD), gain-aware routing (GAR) counterfactual audits, spatiotemporal KTP–LTR complementarity, online LLM interpretability traces, and Qwen2.5 backbone scaling (0.5B vs. 3B vs. 7B).
-
-View the interactive project page:
-
 **[https://transmindbjut.github.io/Trajectory_Prediction/](https://transmindbjut.github.io/Trajectory_Prediction/)**
 
-For local viewing, open `index.html` in a browser. No build step or server is required.
+The interactive project page presents a five-model synchronized moving-traffic comparison across urban scenarios, overall dual-benchmark accuracy (nuScenes and BJHAD), gain-aware routing (GAR) counterfactual audits, spatiotemporal KTP–LTR complementarity, online LLM interpretability traces, and Qwen2.5 backbone scaling (0.5B vs. 3B vs. 7B). For local viewing, open `index.html` in a browser (no build step or server required).
+
+## Framework Overview
+
+<p align="center">
+  <img src="static/images/Fig1_Framework.png" alt="Overview of the KGL-Traj framework" width="94%">
+</p>
 
 ## Highlights
 
@@ -37,7 +45,7 @@ Shaobin Yang<sup>1</sup>, Lishan Sun<sup>1</sup>, Pengfei Cui<sup>1*</sup>, Lei 
 
 This repository currently hosts only the interactive project page and paper figures; the implementation code and manuscript PDF are not yet included and will be released upon publication. The authors do not have permission to share raw BJHAD trajectory data; processed data will be made available on request.
 
-## Acknowledgements
+## Acknowledgments
 
 This research was supported by the National Natural Science Foundation of China (grant number 52472317), the China Postdoctoral Science Foundation (grant number 2026M800217), and the Beijing Postdoctoral Research Foundation (grant number Q6061000202601).
 
