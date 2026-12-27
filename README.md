@@ -7,14 +7,10 @@
 </p>
 
 <p align="center">
-  <em>Five-model synchronized trajectory prediction demo on nuScenes (<code>scene-0330</code>, Urban Left Turn). Click the animation above to open the <a href="https://transmindbjut.github.io/Trajectory_Prediction/"><strong>Interactive Project Page</strong></a> with 4 urban scenarios, Overlay Race mode, and interactive timeline scrubbing.</em>
+  <a href="https://transmindbjut.github.io/Trajectory_Prediction/"><strong>Interactive Project Page</strong></a>
+  &nbsp;&middot;&nbsp;
+  <em>Five-model synchronized demo on nuScenes (<code>scene-0330</code>, Urban Left Turn). Open the interactive page for all 4 scenarios, Overlay Race mode, and full benchmark results.</em>
 </p>
-
-## Project Page
-
-**[https://transmindbjut.github.io/Trajectory_Prediction/](https://transmindbjut.github.io/Trajectory_Prediction/)**
-
-The interactive project page presents a five-model synchronized moving-traffic comparison across urban scenarios, overall dual-benchmark accuracy (nuScenes and BJHAD), gain-aware routing (GAR) counterfactual audits, spatiotemporal KTP–LTR complementarity, online LLM interpretability traces, and Qwen2.5 backbone scaling (0.5B vs. 3B vs. 7B). For local viewing, open `index.html` in a browser (no build step or server required).
 
 ## Framework Overview
 
