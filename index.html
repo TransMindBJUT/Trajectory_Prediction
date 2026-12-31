@@ -129,7 +129,7 @@
         </div>
 
         <div class="abstract-card reveal">
-          Invoking a large language model (LLM) on every prediction window for long-horizon vehicle trajectory forecasting increases computational cost, limits multi-agent scalability, and risks over-correcting accurate kinematic forecasts. We propose <strong>KGL-Traj</strong>, a selective refinement framework integrating kinematic priors, gain-aware routing, and LLM refinement to trigger language reasoning only when predicted net error reduction justifies the cost. First, a coarse-to-fine <strong>Kinematic Trajectory Predictor (KTP)</strong> decouples path curvature from longitudinal progress to generate <em>K</em> = 10 smooth, non-reversing six-second candidates and an explicit control interface. Second, a <strong>Gain-Aware Adaptive Router (GAR)</strong> predicts expected error reduction and degradation separately from pre-refinement features, invoking refinement only when predicted net utility reaches a fixed threshold (&tau;<sub>g</sub> = 0.05 m). Third, on routed windows, an <strong>LLM-Based Trajectory Refiner (LTR, Qwen2.5-0.5B)</strong> performs one causal forward pass with post-evidence semantic queries to infer path and pace semantics, adjust candidate logits, refine motion parameters, and rescore modes prior to Top-1-locked Bayes Top-5 selection. Across three random seeds on the official nuScenes validation split (9,041 instances, 138 scenes) and a real-world Beijing signalized intersection dataset (BJHAD; 29,999 test windows, 238 episodes), KGL-Traj outperforms 13 external baselines on every evaluated metric, lowering Top-1 average displacement error (ADE@1) to 2.843 m (&minus;14.2%) on nuScenes and 1.640 m (&minus;21.1%) on BJHAD while reducing scene- and episode-level 90th-percentile (P90) error across all 24 overall and scenario-stratified metric pairs. Without retuning &tau;<sub>g</sub>, GAR adapts invocation from 46.08% on nuScenes to 14.08% on BJHAD, yielding 6.6&times; and 18.0&times; larger Top-1 ADE@1 gains on selected than skipped windows, while three-seed backbone scaling across Qwen2.5-0.5B, 3B, and 7B on both datasets confirms that 0.5B retains 70.4% of 7B's nuScenes ADE@1 gain at 14.3&times; lower batched export time and outperforms 7B on BJHAD (retaining 86.1% of 3B's gain at 6.8&times; lower export time).
+          Invoking a large language model (LLM) on every prediction window in vehicle trajectory prediction increases computational cost, limits multi-agent scalability, and risks over-correcting already accurate kinematic predictions. To address this issue, we propose <strong>KGL-Traj</strong>, a selective trajectory refinement framework that integrates kinematic priors with gain-aware LLM refinement. The framework first uses a coarse-to-fine <strong>Kinematic Trajectory Predictor (KTP)</strong> that decouples path curvature from longitudinal progress to generate <em>K</em> = 10 kinematically feasible six-second candidates. A <strong>Gain-Aware Adaptive Router (GAR)</strong> then estimates the expected error reduction and degradation separately from pre-refinement features, triggering an <strong>LLM-Based Trajectory Refiner (LTR, Qwen2.5-0.5B)</strong> only when the predicted net gain reaches a fixed threshold (&tau;<sub>g</sub> = 0.05 m). On routed windows, LTR performs a single causal forward pass to infer driving path and pace semantics, update candidate selection logits, refine motion parameters, and rescore modes; while keeping the Top-1 trajectory fixed, four additional candidates are selected via Bayesian expected-risk minimization to form the Top-5 output. Across three random seeds on the official nuScenes validation set (9,041 instances, 138 scenes) and a real-world signalized intersection dataset from the Beijing High-Level Autonomous Driving Demonstration Zone (BJHAD; 29,999 test windows, 238 episodes), KGL-Traj outperforms all comparable external baselines across all nine evaluated metrics (comprising two deterministic kinematic models and 11 multimodal deep learning models). Relative to the strongest external baseline on each dataset, Top-1 average displacement error (ADE@1) decreases by 14.2% to 2.843 m on nuScenes and by 21.1% to 1.640 m on BJHAD. Among 11 published nuScenes benchmarks, KGL-Traj achieves the lowest errors on ADE@1, official full-horizon MR@5 and MR@10, and minFDE<sub>10</sub>, and reduces scene- and episode-level 90th-percentile (P90) error across all 24 overall and scenario-stratified metric pairs (with maximum ADE@1 P90 reductions of 33.6% in low-speed scenarios and 16.0% in turning scenarios). Under the unified threshold &tau;<sub>g</sub> = 0.05 m, the LLM invocation rate is 46.08% on nuScenes and 14.08% on BJHAD, lowering ADE@1 on selected windows by 5.84 cm and 7.56 cm (6.6&times; and 18.0&times; the corresponding changes on skipped windows). Scaling experiments across Qwen2.5-0.5B, 3B, and 7B over three seeds on both datasets show that the 0.5 B backbone remains within 1.20 cm and 0.17 cm of the best ADE@1 while reducing batched test export time by approximately 85% and 93% relative to the 3 B and 7 B models, respectively.
         </div>
       </div>
     </section>
@@ -160,7 +160,7 @@
         <div class="sec-head reveal">
           <h2>01 &middot; Dual-Benchmark Accuracy (Full KGL-Traj)</h2>
           <p class="section-lead">
-            Built on KTP's physically feasible kinematic prior, KGL-Traj surpasses all 13 external baselines across every Top-1, Top-5, and Top-10 metric and achieves the lowest P90 tail error across all 24/24 scenario&ndash;metric comparisons. Each result block below supports direct switching between the public <strong>nuScenes</strong> benchmark and our <strong>BJHAD</strong> signalized intersection dataset.
+            Built on KTP's physically feasible kinematic prior, KGL-Traj surpasses all comparable external baselines across all nine evaluated metrics (comprising two deterministic kinematic models and 11 multimodal deep learning models) and achieves the lowest P90 error across all 24/24 scenario&ndash;metric comparisons. Each result block below supports direct switching between the public <strong>nuScenes</strong> benchmark and our <strong>BJHAD</strong> signalized intersection dataset.
           </p>
         </div>
 
@@ -286,7 +286,7 @@
           <div class="dual-pane active" id="scn-ns">
             <div class="media-card">
               <img src="static/images/Fig3_nuScenes_Scenarios.png" alt="Scenario-stratified P90 error on nuScenes">
-              <p class="caption"><strong>Figure 3. Scene-mean error distributions overall and across three exclusive kinematic scenarios on nuScenes:</strong> lowest P90 tail error across all 12/12 comparisons.</p>
+              <p class="caption"><strong>Figure 3. Scene-mean error distributions overall and across three kinematic scenarios on nuScenes:</strong> lowest P90 error across all 12/12 comparisons.</p>
             </div>
           </div>
           <div class="dual-pane" id="scn-bj">
@@ -315,7 +315,7 @@
           <div class="dual-pane" id="case-bj">
             <div class="media-card">
               <img src="static/images/Fig7_BJHAD_Cases.png" alt="Qualitative trajectory cases on BJHAD">
-              <p class="caption"><strong>Figure 7. Qualitative Top-1 trajectory comparison on BJHAD (seed 0):</strong> intersection left turn, right turn, and straight-through traversal.</p>
+              <p class="caption"><strong>Figure 7. Qualitative Top-1 trajectory comparison on BJHAD (seed 0):</strong> intersection left turn, right turn, and straight traversal.</p>
             </div>
           </div>
         </div>
@@ -357,7 +357,7 @@
           <div class="media-card reveal">
             <img src="static/images/Fig8_GAR_Effectiveness.png" alt="Counterfactual audit of GAR selection effectiveness">
             <p class="caption">
-              <strong>Figure 8. Counterfactual audit of GAR selection effectiveness.</strong> Across all 32/32 dataset&ndash;scenario&ndash;metric pairs, GAR-selected windows achieve 6.6&times;&ndash;18.0&times; higher Top-1 ADE@1 gains and 14.0&times;&ndash;15.3&times; higher 6 s P90 gains than GAR-skipped windows, while intercepting negative-return straight-cruising edits.
+              <strong>Figure 8. Routing effectiveness analysis of GAR.</strong> Across all 32/32 dataset&ndash;scenario&ndash;metric pairs, GAR-selected windows achieve 6.6&times;&ndash;18.0&times; higher Top-1 ADE@1 gains and 14.0&times;&ndash;15.3&times; higher 6 s P90 gains than GAR-skipped windows, while intercepting negative-return straight edits.
             </p>
           </div>
         </div>
@@ -370,7 +370,7 @@
         <div class="sec-head reveal">
           <h2>03 &middot; LLM Refinement &amp; Backbone Scaling (LTR)</h2>
           <p class="section-lead">
-            Horizon-by-scenario heatmaps, end-to-end online reasoning traces, and Qwen2.5 backbone scaling (0.5B vs. 3B vs. 7B) show how the LoRA-adapted Qwen2.5-0.5B refiner complements KTP in long-horizon maneuvers without post-hoc hallucination or excessive compute.
+            Horizon-by-scenario heatmaps, online semantic reasoning traces, and Qwen2.5 backbone scaling (0.5B vs. 3B vs. 7B) show how the LoRA-adapted Qwen2.5-0.5B refiner complements KTP in long-horizon maneuvers without post-hoc hallucination or excessive compute.
           </p>
         </div>
 
@@ -378,14 +378,14 @@
           <div class="media-card reveal">
             <img src="static/images/Fig9_LTR_Horizon_Heatmap.png" alt="Spatiotemporal complementarity heatmap of KTP and LTR">
             <p class="caption">
-              <strong>Figure 9. Spatiotemporal complementarity of KTP and LTR on GAR-selected windows.</strong> KTP governs 1&ndash;2 s inertial motion accurately (&lt;0.9 cm edit), whereas LTR amplifies error reduction 10.3&times;&ndash;21.8&times; by 6 s, reaching +30.6 cm (nuScenes) and +35.6 cm (BJHAD) during moving turns.
+              <strong>Figure 9. Horizon- and scenario-wise Top-1 error reduction of LTR on GAR-selected windows.</strong> KTP governs 1&ndash;2 s inertial motion accurately (&lt;0.9 cm edit), whereas LTR amplifies error reduction 10.3&times;&ndash;21.8&times; by 6 s, reaching +30.6 cm (nuScenes) and +35.6 cm (BJHAD) in turning scenarios.
             </p>
           </div>
 
           <div class="media-card reveal">
-            <img src="static/images/Fig10_LLM_Interpretability.png" alt="End-to-end interpretability trace of LTR refinement">
+            <img src="static/images/Fig10_LLM_Interpretability.png" alt="Online interpretability trace of LTR refinement">
             <p class="caption">
-              <strong>Figure 10. End-to-end interpretability trace of LTR refinement (nuScenes scene-0277, seed 0).</strong> Every intermediate probability, log-ratio logit shift (&Delta;&#8467;<sub>k</sub>), and motion residual (&Delta;&kappa;, &Delta;v) is computed online from the LoRA-adapted Qwen2.5-0.5B refiner, flipping Top-1 from straight H9 to left-turn H1 and cutting ADE@1 by &minus;82% (5.49 &rarr; 0.98 m).
+              <strong>Figure 10. Illustrative online interpretability trace of LTR refinement (nuScenes scene-0277, seed 0).</strong> Every intermediate probability, log-ratio logit shift (&Delta;&#8467;<sub>k</sub>), and motion residual (&Delta;&kappa;, &Delta;v) is computed online from the LoRA-adapted Qwen2.5-0.5B refiner, flipping Top-1 from straight H9 to left-turn H1 and cutting ADE@1 by &minus;82% (5.49 &rarr; 0.98 m).
             </p>
           </div>
         </div>
